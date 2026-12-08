@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv } from "vite";
 import vue from "@vitejs/plugin-vue";
+import tailwindcss from "@tailwindcss/vite";
 import { federation } from "@module-federation/vite";
 
 export default defineConfig(({ mode }) => {
@@ -12,6 +13,7 @@ export default defineConfig(({ mode }) => {
     preview: { port: 3001, cors: true },
     plugins: [
       vue(),
+      tailwindcss(),
       federation({
         name: "mfe_store_catalog_vue",
         filename: "remoteEntry.js",
