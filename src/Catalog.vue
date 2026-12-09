@@ -4,22 +4,26 @@ import { useCart } from "./useCart";
 
 type CatalogItem = Product & {
   desc: string;
-  mono: string;
-  /** Classes completas para o Tailwind detectar no código-fonte. */
-  tone: string;
+  /** Arquivo em public/. */
+  image: string;
 };
 
 const props = defineProps<{ store: ICartStore }>();
 const cart = useCart(props.store);
 
 const products: CatalogItem[] = [
-  { id: "p1", name: "Teclado mecânico", desc: "ABNT2, switches táteis", price: 399.9, mono: "Tc", tone: "bg-[#e8eeff] text-[#2348d6]" },
-  { id: "p2", name: "Mouse sem fio", desc: "Bluetooth e receptor USB", price: 149.9, mono: "Ms", tone: "bg-[#fff0e3] text-[#9a4a12]" },
-  { id: "p3", name: 'Monitor 27"', desc: "QHD, 75 Hz", price: 1499, mono: "Mn", tone: "bg-[#e6f4ec] text-[#1e6b3f]" },
-  { id: "p4", name: "Headset", desc: "Microfone com cancelamento de ruído", price: 299.9, mono: "Hs", tone: "bg-[#f1ebff] text-[#5b3bc4]" },
-  { id: "p5", name: "Webcam Full HD", desc: "1080p com microfone embutido", price: 249.9, mono: "Wc", tone: "bg-[#ffeaea] text-[#a33a1a]" },
-  { id: "p6", name: "Hub USB-C", desc: "7 portas, HDMI 4K", price: 189.9, mono: "Hb", tone: "bg-[#edeff3] text-[#3b4250]" },
+  { id: "p1", name: "Teclado mecânico", desc: "ABNT2, switches táteis", price: 399.9, image: "teclado.jpg" },
+  { id: "p2", name: "Mouse sem fio", desc: "Bluetooth e receptor USB", price: 149.9, image: "mouse.jpg" },
+  { id: "p3", name: 'Monitor 27"', desc: "QHD, 75 Hz", price: 1499, image: "monitor.jpg" },
+  { id: "p4", name: "Headset", desc: "Microfone com cancelamento de ruído", price: 299.9, image: "headset.jpg" },
+  { id: "p5", name: "Webcam Full HD", desc: "1080p com microfone embutido", price: 249.9, image: "webcam.jpg" },
+  { id: "p6", name: "Hub USB-C", desc: "7 portas, HDMI 4K", price: 189.9, image: "hub.jpg" },
 ];
+
+// Remote de Module Federation: "/x.jpg" resolveria contra o host, e BASE_URL vira "/" no dev.
+// A origem do próprio módulo é sempre a do catálogo, em dev e em build.
+const origin = new URL(import.meta.url).origin;
+const asset = (file: string) => `${origin}/${file}`;
 
 const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 
@@ -46,15 +50,14 @@ const add = ({ id, name, price }: CatalogItem) => props.store.add({ id, name, pr
       <article
         v-for="p in products"
         :key="p.id"
-        class="box-border flex flex-col gap-3 rounded-2xl border border-solid border-line bg-white p-4"
+        class="box-border flex flex-col gap-3 overflow-hidden rounded-2xl border border-solid border-line bg-white p-4"
       >
-        <div
-          :class="p.tone"
-          class="flex h-32 items-center justify-center rounded-xl font-display text-[40px] font-bold"
-          aria-hidden="true"
-        >
-          {{ p.mono }}
-        </div>
+        <img
+          :src="asset(p.image)"
+          alt=""
+          loading="lazy"
+          class="-mx-4 -mt-4 block h-32 w-[calc(100%+2rem)] max-w-none bg-[#edeff3] object-cover"
+        />
 
         <div class="flex flex-col gap-0.5">
           <h2 class="m-0 text-base font-semibold">{{ p.name }}</h2>
